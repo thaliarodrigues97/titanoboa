@@ -1,0 +1,38 @@
+name: Publicar no PyPI
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  pypi-publish:
+    name: Fazer upload para o PyPI
+    runs-on: ubuntu-latest
+    
+    # É recomendado criar um ambiente (environment) no GitHub chamado 'pypi'
+    environment:
+      name: pypi
+      url: https://pypi.org/p/TitanoboaPy  # Substitua pelo nome da sua lib
+      
+    permissions:
+      # ESSENCIAL: Esta permissão é o que permite a autenticação sem senha (OIDC)
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Fazer checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar o Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Instalar a ferramenta de build
+        run: python -m pip install build
+
+      - name: Construir o pacote (sdist e wheel)
+        run: python -m build
+
+      - name: Publicar o pacote no PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
